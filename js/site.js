@@ -31,24 +31,31 @@ function pick(list,n){if(list.length<=n)return list;const o=[];for(let i=0;i<n;i
 const land=p=>p.w>=p.h&&!p.bd;
 
 if(page==='home'){
-  const v=$('.hero video');const pb=$('.pause');
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){v.pause();v.removeAttribute('autoplay')}
-  pb.onclick=()=>{if(v.paused){v.play();pb.textContent='일시정지'}else{v.pause();pb.textContent='재생'}};
-  $$('[data-video]').forEach(b=>b.onclick=e=>{e.preventDefault();v.pause();openVideo(b.dataset.video)});
+  // 첫 화면: 연도별 변화
+  const HS=[["e1f61fc315","1986","첫 예배 두 달 반 뒤에 맞은 첫 성탄절","50% 40%"],["7f748a16e1","1994","송천동에 세운 첫 예배당","52% 50%"],["105b7b6001","2002","새로 지은 예배당","62% 50%"],["46b94bf796","2026","교육관을 더하고 리모델링을 마친 오늘","50% 50%"]];
+  const hp=$('#hpic');hp.innerHTML=HS.map((h,i)=>`<img src="img/a/${h[0]}.webp" alt="${h[1]}년, ${h[2]}" style="object-position:${h[3]}${i>1?';transform:scale(1.13);transform-origin:50% 0':''}" class="${i?'':'on'}" ${i?'loading="lazy"':'fetchpriority="high"'}>`).join('')+`<div class="hcap"><b></b><span></span></div><div class="hyr">${HS.map((h,i)=>`<button data-i="${i}" aria-label="${h[1]}년 사진 보기"><i></i>${h[1]}</button>`).join('')}<button class="hps" aria-label="자동 넘김 멈추기">Ⅱ</button></div>`;
+  let hi=0,ht=null;const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function hs(i){hi=(i+HS.length)%HS.length;$$('img',hp).forEach((m,n)=>{m.classList.toggle('on',n===hi);if(n===(hi+1)%HS.length)m.loading='eager'});$('.hcap b',hp).textContent=HS[hi][1];$('.hcap span',hp).textContent=HS[hi][2];$$('.hyr [data-i]',hp).forEach((b,n)=>{b.classList.toggle('on',n===hi);b.setAttribute('aria-pressed',n===hi)})}
+  function hrun(on){clearInterval(ht);ht=on?setInterval(()=>hs(hi+1),5000):null;hp.classList.toggle('run',!!on);const p=$('.hps',hp);p.textContent=on?'Ⅱ':'▶';p.setAttribute('aria-label',on?'자동 넘김 멈추기':'자동 넘김 시작')}
+  hs(0);hrun(!still);$$('.hyr [data-i]',hp).forEach(b=>b.onclick=()=>{hrun(false);hs(+b.dataset.i)});$('.hps',hp).onclick=()=>hrun(!ht);
   const PH=P.filter(p=>!p.id.startsWith('n26_'));
   $('#idxRow').innerHTML=[["timeline.html","연표",TL.length+"개 장면","1892–2026"],["halls.html","주제관","5개의 방","사진으로 보는 40년"],["mission.html","선교관",Object.values(FAMILIES).filter(f=>f.card).length+"가정 · 지도","보낸 사람들"],["archive.html","사진기록실",P.length.toLocaleString()+"장","연대·주제별"],["media.html","영상·보도",(PRESS.length+VIDEOS.events.length+VIDEOS.sermons.length+1)+"건","실황·설교·기사"]].map(x=>`<a href="${x[0]}"><small>${x[3]}</small><b>${x[1]}</b><span>${x[2]}</span></a>`).join('');
-  const E=[{d:"10.31 (토)",h:"설립 40주년 감사예배 · 임직 및 은퇴식 · 리모델링 준공감사",v:"2OpTds6kWbo",a:"https://www.todayn.net/news/articleView.html?idxno=431595"},
+  const E=[{d:"10.31 (토)",h:"설립 40주년 감사예배 · 임직 및 은퇴식 · 리모델링 준공감사",v:"2OpTds6kWbo",im:"img/a/n26_A93.webp",a:"https://www.todayn.net/news/articleView.html?idxno=431595"},
            {d:"11.01 (주일)",h:"교회설립 40주년 찬양예배 (워십플레이스)",v:"SphEQ0Q8LwQ",a:"https://www.todayn.net/news/articleView.html?idxno=431638"},
-           {d:"11.04 (수)",h:"강충만·글로리아 선교사 파송예배 (케냐, 2세대)",v:"IXAYseD8RnM",a:"https://www.todayn.net/news/articleView.html?idxno=431713"}];
-  $('#evs').innerHTML=E.map(e=>`<article class="evc"><button class="vt" data-video="${e.v}" aria-label="${e.h} 예배 실황 재생"><img loading="lazy" src="https://i.ytimg.com/vi/${e.v}/hqdefault.jpg" alt=""><span class="pl"></span><em>예배 실황</em></button><small>2026.${e.d}</small><h3>${e.h}</h3><p><a class="lk" href="${e.a}" target="_blank" rel="noopener">투데이N 기사 ↗</a></p></article>`).join('');
+           {d:"11.04 (수)",h:"강충만·글로리아 선교사 파송예배 (케냐, 2세대)",v:"IXAYseD8RnM",im:"img/a/n26_B9.webp",a:"https://www.todayn.net/news/articleView.html?idxno=431713"}];
+  $('#evs').innerHTML=E.map(e=>`<article class="evc"><button class="vt" data-video="${e.v}" aria-label="${e.h} 예배 실황 재생"><img loading="lazy" src="${e.im||`https://i.ytimg.com/vi/${e.v}/maxresdefault.jpg`}" alt=""><span class="pl"></span><em>예배 실황</em></button><small>2026.${e.d}</small><h3>${e.h}</h3><p><a class="lk" href="${e.a}" target="_blank" rel="noopener">투데이N 기사 ↗</a></p></article>`).join('');
   $$('#evs [data-video]').forEach(b=>b.onclick=()=>openVideo(b.dataset.video));
   const g40=["n26_A4","n26_A139","n26_A154","n26_A215","n26_A96","n26_A156","n26_B125","n26_B9"].map(id=>P.find(p=>p.id===id)).filter(Boolean);
   $('#pg40').innerHTML=g40.map((p,i)=>fig(p,g40,i)).join('');bindFigs($('#pg40'),g40);
-  $('#halls').innerHTML=HALLS.map(h=>`<a class="hall reveal" href="halls.html#${h.id}"><img loading="lazy" src="img/t/${REP[h.id][0][0]}.webp" alt=""><div class="c"><em>${h.n} · ${h.y}</em><h3>${h.h}</h3></div></a>`).join('');
-  const order=["choijh","parkjs","shinh","kimjj","kimdh","kanghk","choihy","kangcm","parkbk","yangso"];
-  $('#people').innerHTML=order.filter(k=>FAMILIES[k]).map(k=>{const f=FAMILIES[k];return `<a href="mission.html#${k}"><img loading="lazy" src="${f.card}" alt="${f.name}"><b>${f.name}</b><span>${f.place}</span></a>`}).join('');
-  const decs=[[1986,1995],[1996,2002],[2003,2008],[2009,2015],[2016,2021],[2022,2025]];
-  const arc=decs.map(([a,b])=>{const c=PH.filter(p=>p.year&&+p.year>=a&&+p.year<=b&&land(p)&&p.cat!=='역사관 패널'&&p.w>=1200);return c.sort((x,y)=>y.w-x.w)[0]}).filter(Boolean);
+  $('#halls').innerHTML=HALLS.map(h=>`<a class="hall reveal" href="halls.html#${h.id}"><img loading="lazy" src="img/a/${h.id==='h1'?REP.h1[1][0]:REP[h.id][0][0]}.webp" alt="" style="${h.id==='h2'?'object-position:50% 0;transform-origin:50% 0;height:122%':''}"><div class="c"><em>${h.n} · ${h.y}</em><h3>${h.h}</h3></div></a>`).join('');
+  const IV=["choijh","shinh","kanghk","kimjj","kimdh","choihy","parkbk","yangso"].filter(k=>FAMILIES[k]&&FAMILIES[k].clip);
+  function iv(k,play){const f=FAMILIES[k],c=f.clip;$('#ivmain').innerHTML=`<video controls playsinline preload="none" poster="video/iv/${k}.jpg" aria-label="${c[1]} 인터뷰"><source src="video/iv/${k}.mp4" type="video/mp4"><track kind="captions" srclang="ko" label="한국어" src="video/iv/${k}.vtt" default></video><div class="ivt"><small>${f.place} · ${c[1]}</small><h3>${c[0]}</h3><a class="lk" href="mission.html#${k}">이 가정의 이야기 보기</a></div>`;
+    const v=$('#ivmain video');v.addEventListener('loadedmetadata',()=>{if(v.textTracks[0])v.textTracks[0].mode='showing'});$$('#ivlist button').forEach(b=>{const on=b.dataset.k===k;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+    if(play){v.play().catch(()=>{});if(innerWidth<900)$('#ivmain').scrollIntoView({behavior:'smooth',block:'center'})}}
+  $('#ivlist').innerHTML=IV.map(k=>{const f=FAMILIES[k],c=f.clip;return `<button data-k="${k}"><img loading="lazy" src="video/iv/${k}.jpg" alt=""><span><b>${c[0]}</b><small>${c[1]} · ${f.place.split(' · ')[0]} · ${c[2]}</small></span></button>`}).join('');
+  $$('#ivlist button').forEach(b=>b.onclick=()=>iv(b.dataset.k,true));iv(IV[0]);
+  const rest=["parkjs","kangcm"].filter(k=>FAMILIES[k]&&!FAMILIES[k].clip);$('#ivmore').innerHTML=rest.length?'글과 사진으로 만나는 가정: '+rest.map(k=>`<a href="mission.html#${k}">${FAMILIES[k].name} (${FAMILIES[k].place})</a>`).join(', '):'';
+  const arc=[["5579beb9e3","1986년. 한복을 입고 둥글게 선 야외예배"],["15344722c4","1987년 7월. 유초등부 수련회"],["7fd2a8d965","2000년 4월 23일. 새생명 초청잔치의 연주"],["5726571589","2005년 5월 6일. 전교인 체육대회"],["921780258e","2015년 10월 15일. 제28차 선교 바자회의 부엌"],["361c2fb82b","2016년 10월 2일. 설립 30주년에 함께 부른 찬양"]].map(([id,c])=>{const p=P.find(p=>p.id===id);return p&&Object.assign({},p,{cap:c})}).filter(Boolean);
   $('#pcount').textContent=P.length.toLocaleString();$('#pgArc').innerHTML=arc.map((p,i)=>fig(p,arc,i)).join('');bindFigs($('#pgArc'),arc);
   $('#press').innerHTML=PRESS.filter(x=>/양정|박재신/.test(x.title)).slice(-6).reverse().map(x=>`<a href="${x.url}" target="_blank" rel="noopener"><small>${x.date} · ${x.media}</small><b>${x.title}</b></a>`).join('');
 }
@@ -70,8 +77,8 @@ if(page==='timeline'){
   $('#chips').innerHTML=tags.map(t=>`<button class="chip ${t==='전체'?'on':''}">${t}</button>`).join('');
   function draw(){let html='',dec='';const L=T.filter(e=>f==='전체'||e.t===f);const plist=[];
     L.forEach(e=>{const y=e.d.slice(0,4),d=y.slice(0,3)+'0';if(d!==dec){dec=d;html+=`<div class="dec">${d}s</div>`}
-    const ph=MP[e.d]?P.find(p=>p.id===MP[e.d]):null;if(ph)plist.push(ph);
-    html+=`<div class="ev${ph?'':' np'}"><div class="d">${e.d}</div><div><h3>${e.h}</h3><p>${e.p}</p><span class="tag">${e.t}</span>${e.chk?' <span class="tag chk">교회 확인 중</span>':''}</div>${ph?`<figure class="evf" data-i="${plist.length-1}"><img loading="lazy" src="img/t/${ph.id}.webp" alt="${cap(ph)}"><figcaption>${cap(ph)}</figcaption></figure>`:''}</div>`});
+    const mp=[].concat(MP[e.d]||[]);let ph=mp[0]?P.find(p=>p.id===mp[0]):null;if(ph&&mp[1])ph=Object.assign({},ph,{cap:mp[1]});if(ph)plist.push(ph);
+    html+=`<div class="ev${ph?'':' np'}"><div class="d">${e.d}</div><div><h3>${e.h}</h3><p>${e.p}</p><span class="tag">${e.t}</span>${e.chk?' <span class="tag chk">교회 확인 중</span>':''}</div>${ph?`<figure class="evf" data-i="${plist.length-1}"><img loading="lazy" src="img/t/${ph.id}.webp" alt="${cap(ph)}"${ph.h>ph.w?' style="object-position:50% 12%"':''}><figcaption>${cap(ph)}</figcaption></figure>`:''}</div>`});
     $('#tl').innerHTML=html;$$('#tl .evf').forEach(x=>x.onclick=()=>openLB(plist,+x.dataset.i))}
   $('#chips').onclick=e=>{if(!e.target.classList.contains('chip'))return;$$('.chip').forEach(c=>c.classList.remove('on'));e.target.classList.add('on');f=e.target.textContent;draw()};draw();
 }
