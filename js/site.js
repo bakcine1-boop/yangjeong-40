@@ -8,7 +8,7 @@ document.body.insertAdjacentHTML('afterbegin',`<div class="draft">시안(검토�
 <nav class="menu">${NAV.map(([h,t])=>`<a href="${h}" class="${location.pathname.endsWith(h)?'on':''}">${t}</a>`).join('')}</nav>
 <button class="burger" aria-label="메뉴">☰</button></div></header>`);
 document.body.insertAdjacentHTML('beforeend',`<footer><div class="wrap row"><div><b style="color:#efe6d6">전주 양정교회 디지털 역사관</b><br>1986–2026 · 보내는 교회, 이어지는 복음<br>사진·기록: 양정교회 · 제작: CTS 신앙의 유산</div>
-<div><a href="https://www.ych.or.kr" target="_blank" rel="noopener">양정교회 홈페이지</a><br><a href="https://churchhistory.kr" target="_blank" rel="noopener">CTS 신앙의 유산</a><br>기록 기증·정정 요청: 교회 사무실</div></div></footer>
+<div><a href="https://www.ych.or.kr" target="_blank" rel="noopener">양정교회 홈페이지</a><br><a href="https://churchhistory.kr" target="_blank" rel="noopener">CTS 신앙의 유산</a></div></div></footer>
 <div class="lb" id="lb"><button class="x" aria-label="닫기">×</button><button class="nav prev" aria-label="이전">‹</button><img alt=""><p></p><button class="nav next" aria-label="다음">›</button></div>
 <div class="modal" id="vm"><button aria-label="닫기">×</button><div class="vid"></div></div>`);
 $('.burger').onclick=()=>$('nav.menu').classList.toggle('open');
@@ -21,8 +21,8 @@ document.addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;i
 const vm=$('#vm');window.openVideo=id=>{$('.vid',vm).innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;vm.classList.add('on')};
 $('button',vm).onclick=()=>{vm.classList.remove('on');$('.vid',vm).innerHTML=''};
 $$('[data-video]').forEach(b=>b.onclick=e=>{e.preventDefault();openVideo(b.dataset.video)});
-function clean(s){return (s||'').replace(/^(19|20)\d{2}([\s.\-_년]+\d{1,2}([\s.\-_월]+\d{1,2}[일]?)?)?[\s.\-_]*/,'').replace(/^\d{1,2}[.\s]+(?=\D)/,'').replace(/_/g,' ').trim()}
-function cap(p){if(p.cap)return p.cap;const e=clean(p.event);return [p.year,e&&e!==p.year?e:'',/^40주년/.test(p.cat)?'':p.cat].filter(Boolean).join(' · ')}
+function clean(s){return (s||'').replace(/^(\d{3}(EOS|ND)\w*|새 폴더|알씨원본)$/i,'').replace(/^(19|20)\d{2}([\s.\-_년]+\d{1,2}([\s.\-_월]+\d{1,2}[일]?)?)?[\s.\-_]*/,'').replace(/^\d{1,2}[.\s]+(?=\D)/,'').replace(/^\d{4}\s+(?=\D)/,'').replace(/_/g,' ').trim()}
+function cap(p){if(p.cap)return p.cap;const e=clean(p.event);return [p.year,e&&e!==p.year?e:'',/^(40주년|연도별)/.test(p.cat)?'':p.cat].filter(Boolean).join(' · ')}
 window.cap=cap;
 const P=window.PHOTOS||[];
 function fig(p,list,i,cls){return `<figure data-i="${i}"><img loading="lazy" src="img/t/${p.id}.webp" width="${Math.round(p.w/3)}" height="${Math.round(p.h/3)}" alt="${cap(p)}"><figcaption>${cap(p)}</figcaption></figure>`}
@@ -50,7 +50,6 @@ if(page==='home'){
   const decs=[[1986,1995],[1996,2002],[2003,2008],[2009,2015],[2016,2021],[2022,2025]];
   const arc=decs.map(([a,b])=>{const c=PH.filter(p=>p.year&&+p.year>=a&&+p.year<=b&&land(p)&&p.cat!=='역사관 패널'&&p.w>=1200);return c.sort((x,y)=>y.w-x.w)[0]}).filter(Boolean);
   $('#pcount').textContent=P.length.toLocaleString();$('#pgArc').innerHTML=arc.map((p,i)=>fig(p,arc,i)).join('');bindFigs($('#pgArc'),arc);
-  const old=PH.filter(p=>p.year&&+p.year<=1994&&land(p)).slice(0,4);$('#pgOld').innerHTML=old.map((p,i)=>fig(p,old,i)).join('');bindFigs($('#pgOld'),old);
   $('#press').innerHTML=PRESS.filter(x=>/양정|박재신/.test(x.title)).slice(-6).reverse().map(x=>`<a href="${x.url}" target="_blank" rel="noopener"><small>${x.date} · ${x.media}</small><b>${x.title}</b></a>`).join('');
 }
 if(page==='halls'){
