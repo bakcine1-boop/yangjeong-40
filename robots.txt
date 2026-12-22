@@ -1,2 +1,7 @@
+# 메신저 미리보기만 허용하고 검색 수집은 막습니다
+User-agent: kakaotalk-scrap
+User-agent: facebookexternalhit
+Allow: /
+
 User-agent: *
 Disallow: /
