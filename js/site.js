@@ -4,10 +4,10 @@ const page=document.body.dataset.page;
 const NAV=[["halls.html","주제관"],["timeline.html","연표"],["mission.html","선교관"],["archive.html","사진기록실"],["media.html","영상·언론"]];
 // header & footer
 document.body.insertAdjacentHTML('afterbegin',`<div class="draft">시안(검토용) · 교회 확인 전 자료가 포함되어 있습니다 · 검색 노출 차단</div>
-<header class="top"><div class="wrap"><a class="brand" href="index.html"><img src="img/logo.png" alt="전주 양정교회"><span>디지털 역사관</span></a>
+<header class="top"><div class="wrap"><a class="brand" href="index.html"><img src="img/logo.png" alt="전주 양정교회"><span>40주년 기념관</span></a>
 <nav class="menu">${NAV.map(([h,t])=>`<a href="${h}" class="${location.pathname.endsWith(h)?'on':''}">${t}</a>`).join('')}</nav>
 <button class="burger" aria-label="메뉴">☰</button></div></header>`);
-document.body.insertAdjacentHTML('beforeend',`<footer><div class="wrap row"><div><b style="color:#efe6d6">전주 양정교회 디지털 역사관</b><br>1986–2026 · 보내는 교회, 이어지는 복음<br>사진·기록: 양정교회 · 제작: CTS 신앙의 유산</div>
+document.body.insertAdjacentHTML('beforeend',`<footer><div class="wrap row"><div><b style="color:#efe6d6">전주 양정교회 40주년 기념관</b><br>1986–2026 · 보내는 교회, 이어지는 복음<br>사진·기록: 양정교회 · 제작: CTS 신앙의 유산</div>
 <div><a href="https://www.ych.or.kr" target="_blank" rel="noopener">양정교회 홈페이지</a><br><a href="https://churchhistory.kr" target="_blank" rel="noopener">CTS 신앙의 유산</a></div></div></footer>
 <div class="lb" id="lb"><button class="x" aria-label="닫기">×</button><button class="nav prev" aria-label="이전">‹</button><img alt=""><p></p><button class="nav next" aria-label="다음">›</button></div>
 <div class="modal" id="vm"><button aria-label="닫기">×</button><div class="vid"></div></div>`);
@@ -33,13 +33,17 @@ const land=p=>p.w>=p.h&&!p.bd;
 if(page==='home'){
   // 첫 화면: 연도별 변화
   const HS=[["e1f61fc315","1986","첫 예배 두 달 반 뒤에 맞은 첫 성탄절","50% 40%"],["7f748a16e1","1994","송천동에 세운 첫 예배당","52% 50%"],["105b7b6001","2002","새로 지은 예배당","62% 50%"],["46b94bf796","2026","교육관을 더하고 리모델링을 마친 오늘","50% 50%"]];
-  const hp=$('#hpic');hp.innerHTML=HS.map((h,i)=>`<img src="img/a/${h[0]}.webp" alt="${h[1]}년, ${h[2]}" style="object-position:${h[3]}${i>1?';transform:scale(1.13);transform-origin:50% 0':''}" class="${i?'':'on'}" ${i?'loading="lazy"':'fetchpriority="high"'}>`).join('')+`<div class="hcap"><b></b><span></span></div><div class="hyr">${HS.map((h,i)=>`<button data-i="${i}" aria-label="${h[1]}년 사진 보기"><i></i>${h[1]}</button>`).join('')}<button class="hps" aria-label="자동 넘김 멈추기">Ⅱ</button></div>`;
+  const hv=$('#hvid');
+  if(hv){const b=$('#hps3'),st=matchMedia('(prefers-reduced-motion: reduce)').matches;const vb=matchMedia('(max-width:700px)').matches?hv.dataset.m:hv.dataset.w;hv.poster=vb+'.jpg';hv.src=vb+'.mp4';
+    const ui=()=>{b.textContent=hv.paused?'▶':'Ⅱ';b.setAttribute('aria-label',hv.paused?'배경 영상 재생':'배경 영상 멈추기')};hv.onplay=hv.onpause=ui;if(!st)hv.play().catch(ui);ui();b.onclick=()=>hv.paused?hv.play():hv.pause();
+    $('#yr4').innerHTML=HS.map(h=>`<a href="timeline.html"><img src="img/a/${h[0]}.webp" alt="${h[1]}년, ${h[2]}" loading="lazy" style="object-position:${h[3]}"><b>${h[1]}</b><span>${h[2]}</span></a>`).join('');}
+  const hp=$('#hpic');if(hp){hp.innerHTML=HS.map((h,i)=>`<img src="img/a/${h[0]}.webp" alt="${h[1]}년, ${h[2]}" style="object-position:${h[3]}${i>1?';transform:scale(1.13);transform-origin:50% 0':''}" class="${i?'':'on'}" ${i?'loading="lazy"':'fetchpriority="high"'}>`).join('')+`<div class="hcap"><b></b><span></span></div><div class="hyr">${HS.map((h,i)=>`<button data-i="${i}" aria-label="${h[1]}년 사진 보기"><i></i>${h[1]}</button>`).join('')}<button class="hps" aria-label="자동 넘김 멈추기">Ⅱ</button></div>`;
   let hi=0,ht=null;const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
   function hs(i){hi=(i+HS.length)%HS.length;$$('img',hp).forEach((m,n)=>{m.classList.toggle('on',n===hi);if(n===(hi+1)%HS.length)m.loading='eager'});$('.hcap b',hp).textContent=HS[hi][1];$('.hcap span',hp).textContent=HS[hi][2];$$('.hyr [data-i]',hp).forEach((b,n)=>{b.classList.toggle('on',n===hi);b.setAttribute('aria-pressed',n===hi)})}
   function hrun(on){clearInterval(ht);ht=on?setInterval(()=>hs(hi+1),5000):null;hp.classList.toggle('run',!!on);const p=$('.hps',hp);p.textContent=on?'Ⅱ':'▶';p.setAttribute('aria-label',on?'자동 넘김 멈추기':'자동 넘김 시작')}
-  hs(0);hrun(!still);$$('.hyr [data-i]',hp).forEach(b=>b.onclick=()=>{hrun(false);hs(+b.dataset.i)});$('.hps',hp).onclick=()=>hrun(!ht);
+  hs(0);hrun(!still);$$('.hyr [data-i]',hp).forEach(b=>b.onclick=()=>{hrun(false);hs(+b.dataset.i)});$('.hps',hp).onclick=()=>hrun(!ht);}
   const PH=P.filter(p=>!p.id.startsWith('n26_'));
-  $('#idxRow').innerHTML=[["timeline.html","연표",TL.length+"개 장면","1892–2026"],["halls.html","주제관","5개의 방","사진으로 보는 40년"],["mission.html","선교관",Object.values(FAMILIES).filter(f=>f.card).length+"가정 · 지도","보낸 사람들"],["archive.html","사진기록실",P.length.toLocaleString()+"장","연대·주제별"],["media.html","영상·보도",(PRESS.length+VIDEOS.events.length+VIDEOS.sermons.length+1)+"건","실황·설교·기사"]].map(x=>`<a href="${x[0]}"><small>${x[3]}</small><b>${x[1]}</b><span>${x[2]}</span></a>`).join('');
+  $('#idxRow').innerHTML=[["timeline.html","연표",TL.length+"개 장면","1892–2026"],["halls.html","주제관","5개의 방","사진으로 보는 40년"],["mission.html","선교관",Object.values(FAMILIES).filter(f=>f.card).length+"가정 · 지도","보낸 사람들"],["archive.html","사진기록실",P.length.toLocaleString()+"장","연대·주제별"],["media.html","영상·언론",(PRESS.length+VIDEOS.events.length+VIDEOS.sermons.length+1)+"건","실황·설교·기사"]].map(x=>`<a href="${x[0]}"><small>${x[3]}</small><b>${x[1]}</b><span>${x[2]}</span></a>`).join('');
   const E=[{d:"10.31 (토)",h:"설립 40주년 감사예배 · 임직 및 은퇴식 · 리모델링 준공감사",v:"2OpTds6kWbo",im:"img/a/n26_A93.webp",a:"https://www.todayn.net/news/articleView.html?idxno=431595"},
            {d:"11.01 (주일)",h:"교회설립 40주년 찬양예배 (워십플레이스)",v:"SphEQ0Q8LwQ",a:"https://www.todayn.net/news/articleView.html?idxno=431638"},
            {d:"11.04 (수)",h:"강충만·글로리아 선교사 파송예배 (케냐, 2세대)",v:"IXAYseD8RnM",im:"img/a/n26_B9.webp",a:"https://www.todayn.net/news/articleView.html?idxno=431713"}];
